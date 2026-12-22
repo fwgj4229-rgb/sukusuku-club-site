@@ -26,6 +26,15 @@ UA = "sukusuku-lab.com news monitor (personal fan site; contact: sukusuku.club.l
 JST = timezone(timedelta(hours=9))
 
 
+def md_escape(text):
+    """外部サイト由来テキストをIssue本文（Markdown）へ入れる前に無害化する。
+    メンション・リンク・コード記法として解釈されないようにする。"""
+    text = text.replace("\\", "\\\\")
+    for ch in "`*_{}[]()#<>|":
+        text = text.replace(ch, "\\" + ch)
+    return text.replace("@", "@\u200b")
+
+
 def fetch_items():
     r = requests.get(URL, headers={"User-Agent": UA}, timeout=30)
     r.raise_for_status()
@@ -105,7 +114,7 @@ def main():
     old_keys = {(o["date"], o["text"]) for o in old}
     fresh = [it for it in items if (it["date"], it["text"]) not in old_keys]
     lines = ["公式サイトのお知らせに新着がありました。トップページのトピック表は自動更新済みです。", ""]
-    lines += [f"- **{it['date']}** {it['text']}" for it in fresh]
+    lines += [f"- **{it['date']}** {md_escape(it['text'])}" for it in fresh]
     lines += ["", "記事化（体験談・解説ページ化）を検討してください。", f"公式: {URL}"]
     NEW_ITEMS_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
