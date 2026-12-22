@@ -1,2 +1,10 @@
 __pycache__/
 *.pyc
+
+# Secrets / local files (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
