@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
 
       - name: 依存関係インストール
-        run: pip install requests beautifulsoup4
+        run: pip install -r requirements.txt
 
       - name: お知らせ取得・サイト更新
         run: python scripts/update_news.py /tmp/new_items.md
